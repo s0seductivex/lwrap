@@ -1,0 +1,17 @@
+[package]
+name = "lwrap"
+version = "0.1.0"
+edition = "2021"
+authors = ["Rachel Sato"]
+license = "MIT"
+description = "Fixed-width text wrapper that keeps words intact"
+
+[dependencies]
+
+[lib]
+name = "lwrap"
+path = "src/lib.rs"
+
+[[bin]]
+name = "lwrap"
+path = "src/main.rs"
