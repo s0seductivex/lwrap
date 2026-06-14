@@ -1,4 +1,4 @@
-use lwrap::wrap::{wrap_line, WrapError, WrapOptions};
+use lwrap::wrap::{wrap_line, wrap_text, WrapError, WrapOptions, MAX_WIDTH};
 
 fn options(width: usize) -> WrapOptions {
     WrapOptions::new(width).expect("width accepted")
@@ -17,11 +17,46 @@ fn short_words_fill_the_budget() {
 }
 
 #[test]
+fn long_word_overflows_when_breaking_is_off() {
+    let lines = wrap_line("keep supercalifragilistic here", &options(10));
+    assert_eq!(lines, vec!["keep", "supercalifragilistic", "here"]);
+}
+
+#[test]
+fn long_word_is_split_when_breaking_is_on() {
+    let opts = options(4).with_break_long_words(true);
+    let lines = wrap_line("abcdefgh", &opts);
+    assert_eq!(lines, vec!["abcd", "efgh"]);
+}
+
+#[test]
+fn indentation_is_preserved() {
+    let lines = wrap_line("    one two three", &options(11));
+    assert_eq!(lines, vec!["    one two", "    three"]);
+}
+
+#[test]
+fn blank_lines_survive() {
+    let lines = wrap_text("one\n\ntwo", &options(20));
+    assert_eq!(lines, vec!["one", "", "two"]);
+}
+
+#[test]
 fn zero_width_is_rejected() {
     assert_eq!(WrapOptions::new(0), Err(WrapError::ZeroWidth));
 }
 
 #[test]
+fn huge_width_is_rejected() {
+    assert_eq!(
+        WrapOptions::new(MAX_WIDTH + 1),
+        Err(WrapError::WidthTooLarge { width: MAX_WIDTH + 1 })
+    );
+}
+
+#[test]
 fn default_is_seventy_two_columns() {
-    assert_eq!(WrapOptions::default().width(), 72);
+    let opts = WrapOptions::default();
+    assert_eq!(opts.width(), 72);
+    assert!(!opts.break_long_words());
 }
