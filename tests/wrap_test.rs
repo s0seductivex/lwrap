@@ -42,6 +42,18 @@ fn blank_lines_survive() {
 }
 
 #[test]
+fn word_at_exact_budget_is_not_split() {
+    let lines = wrap_line("abcde fghij", &options(5));
+    assert_eq!(lines, vec!["abcde", "fghij"]);
+}
+
+#[test]
+fn trailing_spaces_are_trimmed() {
+    let lines = wrap_line("hello   ", &options(20));
+    assert_eq!(lines, vec!["hello"]);
+}
+
+#[test]
 fn zero_width_is_rejected() {
     assert_eq!(WrapOptions::new(0), Err(WrapError::ZeroWidth));
 }
